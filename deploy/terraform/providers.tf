@@ -34,15 +34,3 @@ provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
 }
-<<<<<<< HEAD
-
-resource "local_file" "hosts" {
-  content  = <<EOF
-db ansible_host=${aws_eip.lb.public_ip} ansible_ssh_user=ubuntu
-EOF
-  filename = "../ansible/hosts.ini"
-
-}
-
-=======
->>>>>>> origin/master

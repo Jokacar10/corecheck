@@ -6,36 +6,7 @@ Corecheck is the repository behind **corecheck.dev**, a web app for following Bi
 
 ## Using Corecheck
 
-<<<<<<< HEAD
-## 🤝 Contributing
-Contributions are welcome! To set up a local working environment, provision a copy of infrastructure to your own AWS account using a Terraform "namespace" with the following steps.
-
-Ensure your AWS environment credentials are properly configured. Provision the S3 buckets for the remote state bucket and buckets containing the Lambda function artifacts:
-```
-cd deploy/terraform/remote-state
-terraform init
-terraform workspace new [developer-namespace]
-terraform deploy
-```
-
-Initialize your local copy to use your namespaced remote state bucket.
-```
-cd deploy/terraform
-terraform init -backend-config="bucket=bitcoin-coverage-state-[developer-namespace]"
-terraform workspace new [developer-namespace]
-```
-
-Build the Lambda artifacts (requires `docker` installed on the local machine).
-```
-make build-lambdas
-```
-
-Deploy the infrastructure with `terraform apply`
-
-## 📝 License
-=======
 Start on **[corecheck.dev](https://corecheck.dev)** and open the pull request view for the latest Bitcoin Core work. From there you can:
->>>>>>> origin/master
 
 - browse tracked pull requests
 - open a report for a PR and compare it against the recorded master baseline

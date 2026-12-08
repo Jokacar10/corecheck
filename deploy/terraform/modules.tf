@@ -1,15 +1,9 @@
 module "api_gateway" {
   source = "./api-gateway"
 
-<<<<<<< HEAD
-  s3_bucket   = aws_s3_bucket.api_lambdas.id
-  db_host     = aws_eip.lb.public_ip
-  db_port     = 5432
-=======
   s3_bucket   = aws_s3_bucket.corecheck-lambdas-api.id
   db_host     = aws_db_instance.db.address
   db_port     = aws_db_instance.db.port
->>>>>>> origin/master
   db_user     = var.db_user
   db_password = var.db_password
   db_database = var.db_database
@@ -17,7 +11,7 @@ module "api_gateway" {
 
   dns_name = var.dns_name
 
-  corecheck_data_bucket_url = "https://${aws_s3_bucket.api_lambdas.id}.s3.${aws_s3_bucket.api_lambdas.region}.amazonaws.com"
+  corecheck_data_bucket_url = "https://${aws_s3_bucket.bitcoin-coverage-data.id}.s3.${aws_s3_bucket.bitcoin-coverage-data.region}.amazonaws.com"
 
   providers = {
     aws.us_east_1 = aws.us_east_1
@@ -35,13 +29,8 @@ module "monitoring" {
 module "compute" {
   source = "./compute"
 
-<<<<<<< HEAD
-  db_host     = aws_eip.lb.public_ip
-  db_port     = 5432
-=======
   db_host     = aws_db_instance.db.address
   db_port     = aws_db_instance.db.port
->>>>>>> origin/master
   db_user     = var.db_user
   db_password = var.db_password
   db_database = var.db_database
@@ -58,14 +47,10 @@ module "compute" {
   sonar_token     = var.sonar_token
   datadog_api_key = var.datadog_api_key
 
-  lambda_bucket = aws_s3_bucket.compute_lambdas.id
+  lambda_bucket = aws_s3_bucket.corecheck-lambdas.id
   providers = {
     aws.us_east_1      = aws.us_east_1
     aws.compute_region = aws.compute_region
   }
 
-  # Wait for database to be provisioned.
-  depends_on = [
-    aws_volume_attachment.db
-  ]
 }
