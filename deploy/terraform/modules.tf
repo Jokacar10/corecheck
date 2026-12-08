@@ -52,4 +52,5 @@ module "compute" {
     aws.us_east_1      = aws.us_east_1
     aws.compute_region = aws.compute_region
   }
+
 }
