@@ -17,10 +17,49 @@ permissions:
   contents: read
 
 jobs:
+  build_functions:
+    name: Build Lambdas
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+    - name: Configure AWS CLI
+      run: aws configure set aws_access_key_id ${{ secrets.AWS_ACCESS_KEY_ID }} && aws configure set aws_secret_access_key ${{ secrets.AWS_SECRET_ACCESS_KEY }} && aws configure set region us-east-1
+    - name: Setup env variables
+      run: |
+        if [[ ${{ github.ref }} == 'refs/heads/dev' ]]; then
+          echo "S3_COMPUTE_BUCKET=corecheck-compute-lambdas-dev" >> $GITHUB_ENV
+          echo "S3_API_BUCKET=corecheck-api-lambdas-dev" >> $GITHUB_ENV
+        else
+          echo "S3_COMPUTE_BUCKET=corecheck-compute-lambdas-default" >> $GITHUB_ENV
+          echo "S3_API_BUCKET=corecheck-api-lambdas-default" >> $GITHUB_ENV
+        fi
+    - name: Set up Go
+      uses: actions/setup-go@v6
+      with:
+        go-version: 1.22.3
+    - name: Build
+      run: |
+        cd functions/compute
+        for d in */ ; do
+          cd $d
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o bootstrap
+          zip $(basename $d).zip bootstrap
+          aws s3 cp $(basename $d).zip s3://$S3_COMPUTE_BUCKET/$(basename $d).zip
+          cd ..
+        done
+        cd ../api
+        for d in */ ; do
+          cd $d
+          GOOS=linux GOARCH=arm64 CGO_ENABLED=0 GOFLAGS=-trimpath go build -mod=readonly -ldflags='-s -w' -o bootstrap
+          zip $(basename $d).zip bootstrap
+          aws s3 cp $(basename $d).zip s3://$S3_API_BUCKET/$(basename $d).zip
+          cd ..
+        done
   terraform:
     name: 'Terraform'
     runs-on: ubuntu-latest
     environment: production
+    needs: build_functions
     env:
       TF_VAR_aws_access_key_id: ${{ secrets.TF_VAR_aws_access_key_id }}
       TF_VAR_aws_secret_access_key: ${{ secrets.TF_VAR_aws_secret_access_key }}
@@ -30,7 +69,9 @@ jobs:
       TF_VAR_db_user: ${{ secrets.DB_USER }}
       TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
       TF_VAR_dns_name: ${{ secrets.DNS_NAME }}
-      TF_VAR_ssh_pubkey: ${{ secrets.SSH_PUBKEY }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_telegram_bot_token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TF_VAR_telegram_chat_id: ${{ secrets.TELEGRAM_CHAT_ID }}
 
     # Use the Bash shell regardless whether the GitHub Actions runner is ubuntu-latest, macos-latest, or windows-latest
     defaults:
@@ -41,17 +82,11 @@ jobs:
     steps:
     # Checkout the repository to the GitHub Actions runner
     - name: Checkout
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
 
     # Install the latest version of Terraform CLI and configure the Terraform CLI configuration file with a Terraform Cloud user API token
     - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
-
-    - name: Setup SSH key
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
-        chmod 600 ~/.ssh/id_ed25519
+      uses: hashicorp/setup-terraform@v4
 
     - name: Aws configure
       run: |
@@ -64,8 +99,7 @@ jobs:
       run: terraform init
 
     - name: Change workspace for dev
-      # TODO: resolve workspace
-      run: if [ "${{ github.ref }}" == "refs/heads/dev" ]; then terraform workspace select dev; else terraform workspace select corecheck; fi
+      run: if [ "${{ github.ref }}" == "refs/heads/dev" ]; then terraform workspace select dev; else terraform workspace select default; fi
 
     - name: Terraform Apply
-      run: terraform apply -auto-approve -input=false -var "ssh_private_key_file=~/.ssh/id_ed25519"
+      run: terraform apply -auto-approve -input=false
