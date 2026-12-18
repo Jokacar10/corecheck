@@ -44,23 +44,26 @@ resource "aws_s3_bucket_policy" "bitcoin-coverage-data-public" {
 }
 
 resource "aws_s3_bucket_lifecycle_configuration" "bitcoin-coverage-data" {
-  bucket = aws_s3_bucket.bitcoin-coverage-data.id
+  bucket                                 = aws_s3_bucket.bitcoin-coverage-data.id
+  transition_default_minimum_object_size = "varies_by_storage_class"
 
   rule {
     id     = "bitcoin-coverage-data"
     status = "Enabled"
+    filter {}
     expiration {
       days = 180
     }
   }
 }
 
+# S3 bucket to store built compute Lambda functions
 resource "aws_s3_bucket" "corecheck-lambdas" {
   bucket   = "corecheck-compute-lambdas-${terraform.workspace}"
   provider = aws.compute_region
 }
 
-# enable versionning
+# enable versioning
 resource "aws_s3_bucket_versioning" "corecheck-statemachine-lambdas" {
   bucket   = aws_s3_bucket.corecheck-lambdas.id
   provider = aws.compute_region
@@ -72,12 +75,14 @@ resource "aws_s3_bucket_versioning" "corecheck-statemachine-lambdas" {
 
 # remove non current versions after 7 days
 resource "aws_s3_bucket_lifecycle_configuration" "corecheck-statemachine-lambdas" {
-  bucket   = aws_s3_bucket.corecheck-lambdas.id
-  provider = aws.compute_region
+  bucket                                 = aws_s3_bucket.corecheck-lambdas.id
+  provider                               = aws.compute_region
+  transition_default_minimum_object_size = "varies_by_storage_class"
 
   rule {
     id     = "corecheck-lambdas"
     status = "Enabled"
+    filter {}
     noncurrent_version_expiration {
       newer_noncurrent_versions = 1
       noncurrent_days           = 7
@@ -85,12 +90,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "corecheck-statemachine-lambdas
   }
 }
 
-
+# S3 bucket to store built API Gateway Lambda functions
 resource "aws_s3_bucket" "corecheck-lambdas-api" {
   bucket = "corecheck-api-lambdas-${terraform.workspace}"
 }
 
-# enable versionning
+# enable versioning
 resource "aws_s3_bucket_versioning" "corecheck-api-lambdas" {
   bucket = aws_s3_bucket.corecheck-lambdas-api.id
   versioning_configuration {
@@ -101,10 +106,12 @@ resource "aws_s3_bucket_versioning" "corecheck-api-lambdas" {
 
 # remove non current versions after 7 days
 resource "aws_s3_bucket_lifecycle_configuration" "corecheck-api-lambdas" {
-  bucket = aws_s3_bucket.corecheck-lambdas-api.id
+  bucket                                 = aws_s3_bucket.corecheck-lambdas-api.id
+  transition_default_minimum_object_size = "varies_by_storage_class"
   rule {
     id     = "corecheck-lambdas"
     status = "Enabled"
+    filter {}
     noncurrent_version_expiration {
       newer_noncurrent_versions = 1
       noncurrent_days           = 7

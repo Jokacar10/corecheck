@@ -1,17 +1,38 @@
 locals {
   api_lambdas = [
+    "get-master-coverage",
     "get-pull",
     "list-pulls",
     "get-report",
     "get-mutation",
     "datadog-proxy",
   ]
+
+  api_lambda_memory_size = {
+    "get-report" = 1024
+  }
 }
 
-data "aws_s3_object" "lambda_api_zip" {
+resource "terraform_data" "build_api_lambdas" {
+  # Remove temporarily because Lambda build is not triggered in CI environment.
+  # triggers_replace = local.function_file_hashes
+
+  provisioner "local-exec" {
+    command     = "make build-api-lambdas"
+    working_dir = "../../"
+  }
+}
+
+resource "aws_s3_object" "lambda_api_zip" {
   for_each = toset(local.api_lambdas)
+
   bucket   = var.s3_bucket
+  source   = "${path.root}/../lambdas/api/${each.value}.zip"
   key      = "${each.value}.zip"
+
+  etag = fileexists("${path.root}/../lambdas/api/${each.value}.zip") ? filemd5("${path.root}/../lambdas/api/${each.value}.zip") : null
+
+  depends_on = [ terraform_data.build_api_lambdas ]
 }
 
 resource "aws_lambda_function" "lambda" {
@@ -19,12 +40,12 @@ resource "aws_lambda_function" "lambda" {
   function_name = "${each.value}-${terraform.workspace}"
   handler       = each.value
   role          = aws_iam_role.lambda.arn
-  memory_size   = 128
+  memory_size   = lookup(local.api_lambda_memory_size, each.value, 128)
   architectures = ["arm64"]
-  timeout       = 30
+  timeout       = 120
 
-  s3_key            = data.aws_s3_object.lambda_api_zip[each.value].key
-  s3_object_version = data.aws_s3_object.lambda_api_zip[each.value].version_id
+  s3_key            = aws_s3_object.lambda_api_zip[each.value].key
+  s3_object_version = aws_s3_object.lambda_api_zip[each.value].version_id
   s3_bucket         = var.s3_bucket
   environment {
     variables = {
@@ -33,6 +54,7 @@ resource "aws_lambda_function" "lambda" {
       DATABASE_USER     = var.db_user
       DATABASE_PASSWORD = var.db_password
       DATABASE_NAME     = var.db_database
+      DATABASE_SSLMODE  = var.db_sslmode
       BUCKET_DATA_URL   = var.corecheck_data_bucket_url
     }
   }
