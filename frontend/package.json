@@ -13,12 +13,21 @@
 		"@neoconfetti/svelte": "^1.0.0",
 		"@sveltejs/adapter-auto": "^2.0.0",
 		"@sveltejs/adapter-netlify": "^2.0.8",
+<<<<<<< HEAD
 		"@sveltejs/adapter-node": "^5.2.5",
 		"@sveltejs/kit": "^1.20.4",
 		"@types/cookie": "^0.5.1",
 		"luxon": "^3.4.0",
 		"sass": "^1.66.1",
 		"svelte": "^4.0.5",
+=======
+		"@sveltejs/adapter-node": "^5.0.2",
+		"@sveltejs/kit": "^2.8.3",
+		"@types/cookie": "^0.5.1",
+		"luxon": "^3.4.0",
+		"sass": "^1.66.1",
+		"svelte": "^4.2.19",
+>>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
 		"svelte-check": "^4.0.0",
 		"tslib": "^2.4.1",
 		"typescript": "^5.0.0",
@@ -27,6 +36,10 @@
 	"type": "module",
 	"dependencies": {
 		"dayjs": "^1.11.13",
+<<<<<<< HEAD
 		"svelte-highlight": "^7.3.0"
+=======
+		"svelte-highlight": "^7.8.3"
+>>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
 	}
 }

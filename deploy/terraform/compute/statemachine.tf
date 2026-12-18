@@ -94,9 +94,17 @@ locals {
           DATABASE_NAME     = var.db_database
           DATABASE_SSLMODE  = var.db_sslmode
 
+<<<<<<< HEAD
           BENCH_ARRAY_SIZE = local.bench_array_size
           BUCKET_DATA_URL  = var.corecheck_data_bucket_url
           DD_API_KEY       = var.datadog_api_key
+=======
+          BENCH_ARRAY_SIZE            = local.bench_array_size
+          BUCKET_DATA_URL             = var.corecheck_data_bucket_url
+          DD_API_KEY                  = var.datadog_api_key
+          BENCHMARK_RESULTS_LOG_GROUP = aws_cloudwatch_log_group.benchmark_results.name
+          TELEMETRY_CLOUDWATCH_REGION = data.aws_region.compute_region.name
+>>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
         }
       }
     },
@@ -136,12 +144,16 @@ locals {
     },
     "stats" = {
       timeout                = 900
-      memory_size            = 1024
+      memory_size            = 2048
       ephemeral_storage_size = 10240
 
       environment = {
         variables = {
-          DD_API_KEY = var.datadog_api_key
+          DD_API_KEY                     = var.datadog_api_key
+          GITHUB_EVENTS_LOG_GROUP        = aws_cloudwatch_log_group.github_events.name
+          GITHUB_EVENTS_LAST_RUN_PARAM   = aws_ssm_parameter.github_events_last_run.name
+          TELEMETRY_CLOUDWATCH_REGION    = data.aws_region.compute_region.name
+          TELEMETRY_CLOUDWATCH_NAMESPACE = terraform.workspace == "default" ? "Corecheck/prod" : "Corecheck/${terraform.workspace}"
         }
       }
     }
@@ -194,6 +206,7 @@ resource "aws_lambda_function" "function" {
 }
 
 
+<<<<<<< HEAD
 resource "aws_lambda_invocation" "run_migrations" {
   provider      = aws.compute_region
   function_name = aws_lambda_function.function["migrate"].function_name
@@ -202,6 +215,16 @@ resource "aws_lambda_invocation" "run_migrations" {
     always_run = timestamp()
   }
 }
+=======
+# resource "aws_lambda_invocation" "run_migrations" {
+#   provider      = aws.compute_region
+#   function_name = aws_lambda_function.function["migrate"].function_name
+#   input         = jsonencode({ action = "up" })
+#   triggers = {
+#     always_run = timestamp()
+#   }
+# }
+>>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
 
 resource "aws_cloudwatch_event_rule" "github_sync" {
   provider            = aws.compute_region
