@@ -510,11 +510,7 @@
                                     minimumFractionDigits: 2,
                                     maximumFractionDigits: 2,
                                 })}`
-<<<<<<< HEAD
                                 : "",
-=======
-                                    : "",
->>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
                                 position: "left",
                             }}
                         >

@@ -71,12 +71,9 @@ variable "datadog_api_key" {
   type        = string
   description = "datadog api key"
 }
-<<<<<<< HEAD
-=======
 
 variable "github_events_log_retention_days" {
   type        = number
   description = "Retention in days for the GitHub events CloudWatch Logs log group"
   default     = 731
 }
->>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18

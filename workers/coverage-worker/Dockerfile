@@ -29,11 +29,7 @@ RUN apt-get update && apt-get install -y git \
     jq \
     parallel
 
-<<<<<<< HEAD
-=======
 RUN pip3 install --break-system-packages pycapnp
-
->>>>>>> origin/copilot/04cb51fe386a6e97118c8151af4f52a34f10dd18
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip" && \
     unzip awscliv2.zip && \
     ./aws/install && \
