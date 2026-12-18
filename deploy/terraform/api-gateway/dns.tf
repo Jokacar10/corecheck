@@ -51,6 +51,8 @@ resource "aws_api_gateway_domain_name" "api_gw" {
   domain_name       = local.api_domain
   certificate_arn   = aws_acm_certificate.api_gw.arn
   certificate_chain = aws_acm_certificate.api_gw.certificate_chain
+
+  depends_on = [aws_acm_certificate_validation.api_gw]
 }
 
 # custom domain name mapping
@@ -120,6 +122,8 @@ resource "aws_api_gateway_domain_name" "datadog_proxy" {
   domain_name       = local.datadog_proxy_domain
   certificate_arn   = aws_acm_certificate.datadog_proxy.arn
   certificate_chain = aws_acm_certificate.datadog_proxy.certificate_chain
+
+  depends_on = [aws_acm_certificate_validation.datadog_proxy]
 }
 
 # custom domain name mapping
@@ -146,4 +150,3 @@ resource "aws_route53_record" "datadog_proxy" {
     aws_api_gateway_domain_name.datadog_proxy,
   ]
 }
-
