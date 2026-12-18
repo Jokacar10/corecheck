@@ -30,7 +30,6 @@ RUN apt-get update && apt-get install -y git \
     parallel
 
 RUN pip3 install --break-system-packages pycapnp
-
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "awscliv2.zip" && \
     unzip awscliv2.zip && \
     ./aws/install && \
